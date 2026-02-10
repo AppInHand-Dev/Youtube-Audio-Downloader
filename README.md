@@ -1,0 +1,122 @@
+# YouTube Audio Downloader - Lightweight CLI to extract audio from YouTube videos and playlists (yt-dlp + ffmpeg)
+
+A small, focused command line tool to download audio from YouTube videos and playlists. The project is lightweight, configurable via `config.py`, and designed to be easy to read, extend, and reuse for personal or educational purposes.
+
+---
+
+### ⚠️ Legal Notice and Responsible Use
+
+**This tool is provided for educational and personal use only.** Do not use it to download, distribute, or exploit copyrighted material without permission. Users are responsible for complying with copyright laws and the source platform Terms of Service.
+
+**Safeguards included**: explicit confirmation flags for bulk downloads, per-run limits, and rate-limiting recommendations. Bulk downloading large amounts of content may violate platform policies and local law. Use the tool responsibly.
+
+---
+
+### ✨ Key features
+
+* **Single-file CLI** with simple configuration in `config.py`.
+* **Per-item processing** to avoid a single failure stopping the whole run.
+* **Bulk safeguards** requiring explicit confirmation for large playlists.
+* **Fast probe mode** to check playlist size without expanding every entry.
+* **FFmpeg integration** for audio extraction and format conversion.
+* **Minimal, easy-to-read codebase** suitable for learning and automation.
+
+---
+
+### 🎯 Who this is for
+
+* Developers and hobbyists who need a simple script to extract audio from YouTube for personal use.
+* People learning how to use `yt-dlp` and `ffmpeg` together.
+* Anyone who wants a small, auditable tool rather than a heavy GUI application.
+
+---
+
+## 🚀 Quick start
+
+1. Clone the repository.
+2. Edit `config.py` to set `OUTPUT_DIR`, `FFMPEG_LOCATION`, `CODEC`, and `QUALITY`.
+3. Install Python 3.8 or newer and `yt-dlp`.
+4. Run the script.
+
+**Example command**
+```bash
+python main.py <URL>
+python main.py --file urls.txt --allow-bulk --i-have-rights
+```
+
+---
+
+## FFmpeg manual install
+
+**Windows manual install steps**
+
+1. Go to the FFmpeg download page.
+   **Recommended pages**
+   * https://ffmpeg.org/download.html
+   * https://www.gyan.dev/ffmpeg/builds/
+
+2. Download the **Static** build for Windows.
+3. Extract the archive and copy the `ffmpeg\bin` folder to a location such as `C:\ffmpeg\bin`.
+4. Add `C:\ffmpeg\bin` to your system `PATH`.
+   * Open Start and search for Environment Variables.
+   * Edit the `Path` variable and add `C:\ffmpeg\bin`.
+5. Verify installation in a new terminal
+```bash
+ffmpeg -version
+ffprobe -version
+where ffmpeg
+where ffprobe
+```
+
+---
+
+## Flags explained
+
+* **`--allow-bulk`**
+  Confirm that you permit downloading playlists larger than the configured `BULK_THRESHOLD`. This flag alone does not bypass legal or rights checks.
+
+* **`--i-have-rights`**
+  Confirm that you have the legal right to download the content in the playlist. Both `--allow-bulk` and `--i-have-rights` must be provided together to proceed with large playlists.
+
+**Behavior**
+The script first performs a fast probe to determine playlist size. If the playlist exceeds `BULK_THRESHOLD` and both flags are not present, the run stops immediately. If both flags are present, the script proceeds and performs a full probe and per-item downloads.
+
+---
+
+## ⚠️ Responsible content guidance
+
+* **Do not include playlists that contain material you are not authorized to download.**
+* Use the confirmation flags only when you are sure you have the rights to the content.
+* Avoid large-scale automated downloads that may overload the source platform or violate terms of service.
+
+---
+
+## Usage
+
+```text
+python main.py <URL>
+python main.py --file urls.txt [--allow-bulk --i-have-rights]
+```
+
+* **Single URL** mode accepts a video or playlist URL. The script probes the URL and enforces the bulk threshold.  
+* **File mode** reads one URL per line from `urls.txt` and applies the same threshold checks per URL.
+
+---
+
+## Reproducibility and provenance
+
+This project is a small orchestration of existing open tools and libraries. It is **easily reproducible** with publicly available components such as `yt-dlp` and `ffmpeg`. The implementation does not claim novel algorithms or proprietary techniques. Equivalent functionality can be reproduced using the same upstream tools and documentation.
+
+---
+
+## License
+
+This project is released under the **MIT License**. The code is open source and free to use, modify, and redistribute under the terms of that license - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## Final notes
+
+* Keep `yt-dlp` and `ffmpeg` up to date to reduce extraction issues.
+* If you plan to use this in automated environments, add rate limiting and logging to avoid accidental abuse.
+* Contributions and improvements are welcome. If you add features that change the legal or ethical surface of the tool, update the README and safeguards accordingly.
