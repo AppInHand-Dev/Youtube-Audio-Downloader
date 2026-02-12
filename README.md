@@ -109,7 +109,7 @@ This project is a small orchestration of existing open tools and libraries. It i
 
 ---
 
-## License
+## 📜 License
 
 This project is released under the **MIT License**. The code is open source and free to use, modify, and redistribute under the terms of that license - see the [LICENSE](LICENSE) file for details.
 
