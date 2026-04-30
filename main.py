@@ -1,5 +1,5 @@
 """
-# v2.0.0 10/02/2026
+# v2.1.0 30/04/2026
 # Author: AppInHand-Dev
 """
 
@@ -15,9 +15,18 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Download audio from a single URL or from a file with URLs.')
     parser.add_argument('url', nargs='?', help='YouTube video or playlist URL (optional if --file is provided)')
     parser.add_argument('--file', '-f', dest='file_path', help='Path to a file with URLs (one per line)')
+    parser.add_argument(
+        '--codec', '-c',
+        dest='codec',
+        choices=['mp3', 'wav', 'flac', 'aac'],
+        help="Output format: 'mp3'|'wav'|'flac'|'aac' (overrides CODEC in config.py)",
+        default=None
+    )
     parser.add_argument('--allow-bulk', action='store_true', help='Allow downloading playlists larger than threshold')
     parser.add_argument('--i-have-rights', action='store_true', help='Confirm you have rights to download these items')
     args = parser.parse_args()
+
+    codec = args.codec or config.CODEC
 
     # Decide source: positional URL has priority, otherwise --file
     if not args.url and not args.file_path:
@@ -51,7 +60,7 @@ if __name__ == '__main__':
                 info = info_full
 
             # call the single function, passing the probed info to avoid re-probing
-            functions.download_audio_from_url(u, info=info, codec=config.CODEC, quality=config.QUALITY)
+            functions.download_audio_from_url(u, info=info, codec=codec, quality=config.QUALITY)
 
         sys.exit(0)
 
@@ -73,4 +82,4 @@ if __name__ == '__main__':
         _, info_full, _ = functions.get_playlist_length(url, force_full=True)
         info = info_full
 
-    functions.download_audio_from_url(url, info=info, codec=config.CODEC, quality=config.QUALITY)
+    functions.download_audio_from_url(url, info=info, codec=codec, quality=config.QUALITY)

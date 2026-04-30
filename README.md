@@ -19,6 +19,7 @@ A small, focused command line tool to download audio from YouTube videos and pla
 * **Bulk safeguards** requiring explicit confirmation for large playlists.
 * **Fast probe mode** to check playlist size without expanding every entry.
 * **FFmpeg integration** for audio extraction and format conversion.
+* **Output format control**: selectable output formats via `--codec` (mp3|wav|flac|aac).
 * **Minimal, easy-to-read codebase** suitable for learning and automation.
 
 ---
@@ -41,7 +42,8 @@ A small, focused command line tool to download audio from YouTube videos and pla
 **Example command**
 ```bash
 python main.py <URL>
-python main.py --file urls.txt --allow-bulk --i-have-rights
+python main.py <URL> --codec mp3
+python main.py --file urls.txt --allow-bulk --i-have-rights --codec wav
 ```
 
 ---
@@ -72,6 +74,10 @@ where ffprobe
 
 ## Flags explained
 
+* **`--codec`**  
+  Select the audio output format. Allowed values: `mp3`, `wav`, `flac`, `aac`.
+  If omitted, the default is taken from `config.py` (`CODEC`). Example: `--codec mp3`.
+
 * **`--allow-bulk`**
   Confirm that you permit downloading playlists larger than the configured `BULK_THRESHOLD`. This flag alone does not bypass legal or rights checks.
 
@@ -94,11 +100,11 @@ The script first performs a fast probe to determine playlist size. If the playli
 ## Usage
 
 ```text
-python main.py <URL>
-python main.py --file urls.txt [--allow-bulk --i-have-rights]
+python main.py <URL> [--codec mp3|wav|flac|aac]
+python main.py --file urls.txt [--allow-bulk --i-have-rights] [--codec mp3|wav|flac|aac]
 ```
 
-* **Single URL** mode accepts a video or playlist URL. The script probes the URL and enforces the bulk threshold.  
+* **Single URL** mode accepts a video or playlist URL. The script probes the URL and enforces the bulk threshold.
 * **File mode** reads one URL per line from `urls.txt` and applies the same threshold checks per URL.
 
 ---
