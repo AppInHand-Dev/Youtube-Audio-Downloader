@@ -1,11 +1,15 @@
 """
-# v1.1.0 10/02/2026
+# v1.2.0 24/05/2026
 # Author: AppInHand-Dev
 """
 
 # output_format: 'mp3'|'wav'|'flac'|'aac'
 CODEC = "wav"
 QUALITY = "0"
+
+# Whether to allow unplayable formats (developer/debug option)
+# Set to True only for debugging; leave False for normal use.
+ALLOW_UNPLAYABLE_FORMATS = False
 
 # Indices to skip (optional)
 SKIP_INDICES = {3, 6, 10}  # or set() if you don't use index-based skipping. NOT USED.

@@ -37,6 +37,9 @@ A small, focused command line tool to download audio from YouTube videos and pla
 1. Clone the repository.
 2. Edit `config.py` to set `OUTPUT_DIR`, `FFMPEG_LOCATION`, `CODEC`, and `QUALITY`.
 3. Install Python 3.8 or newer and `yt-dlp`.
+   ```bash
+   python -m pip install -U yt-dlp
+   ```
 4. Run the script.
 
 **Example command**
@@ -54,8 +57,8 @@ python main.py --file urls.txt --allow-bulk --i-have-rights --codec wav
 
 1. Go to the FFmpeg download page.
    **Recommended pages**
-   * https://ffmpeg.org/download.html
-   * https://www.gyan.dev/ffmpeg/builds/
+   * [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html)
+   * [https://www.gyan.dev/ffmpeg/builds/](https://www.gyan.dev/ffmpeg/builds/)
 
 2. Download the **Static** build for Windows.
 3. Extract the archive and copy the `ffmpeg\bin` folder to a location such as `C:\ffmpeg\bin`.
@@ -74,9 +77,13 @@ where ffprobe
 
 ## Flags explained
 
-* **`--codec`**  
+* **`--codec`**
   Select the audio output format. Allowed values: `mp3`, `wav`, `flac`, `aac`.
   If omitted, the default is taken from `config.py` (`CODEC`). Example: `--codec mp3`.
+
+* **`--allow-unplayable`**
+  Enable downloading/listing of unplayable formats (developer/debug option). Allowed values: flag present = enabled; omitted = disabled.
+  This is intended for debugging only and may produce files that are not playable or incomplete. Default behavior is controlled by `config.ALLOW_UNPLAYABLE_FORMATS` (recommended: `False`). Example: `--allow-unplayable`.
 
 * **`--allow-bulk`**
   Confirm that you permit downloading playlists larger than the configured `BULK_THRESHOLD`. This flag alone does not bypass legal or rights checks.
@@ -123,6 +130,10 @@ This project is released under the **MIT License**. The code is open source and 
 
 ## Final notes
 
-* Keep `yt-dlp` and `ffmpeg` up to date to reduce extraction issues.
+* Keep `yt-dlp` and `ffmpeg` up to date to reduce extraction issues. Update yt-dlp with:
+```bash
+python -m pip install -U yt-dlp
+```
 * If you plan to use this in automated environments, add rate limiting and logging to avoid accidental abuse.
+* Note: the `--codec` flag overrides the `CODEC` value in `config.py` for that run only.
 * Contributions and improvements are welcome. If you add features that change the legal or ethical surface of the tool, update the README and safeguards accordingly.

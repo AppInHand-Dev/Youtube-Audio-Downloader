@@ -1,5 +1,5 @@
 """
-# v2.1.0 30/04/2026
+# v2.2.0 24/05/2026
 # Author: AppInHand-Dev
 """
 
@@ -22,6 +22,7 @@ if __name__ == '__main__':
         help="Output format: 'mp3'|'wav'|'flac'|'aac' (overrides CODEC in config.py)",
         default=None
     )
+    parser.add_argument('--allow-unplayable', action='store_true', help='Enable downloading unplayable formats (debug only)')
     parser.add_argument('--allow-bulk', action='store_true', help='Allow downloading playlists larger than threshold')
     parser.add_argument('--i-have-rights', action='store_true', help='Confirm you have rights to download these items')
     args = parser.parse_args()

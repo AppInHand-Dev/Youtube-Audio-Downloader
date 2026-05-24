@@ -1,5 +1,5 @@
 """
-# v1.0.0 10/02/2026
+# v1.1.0 24/05/2026
 # Author: AppInHand-Dev
 """
 
@@ -20,23 +20,24 @@ def read_urls_from_file(file_path):
             urls.append(line)
     return urls
 
-def make_ydl_opts(codec=None, quality=None, outtmpl=None):
+def make_ydl_opts(codec=None, quality=None, allow_unplayable=None, outtmpl=None):
     """
     Return a fresh yt-dlp options dict.
     Provide codec/quality/outtmpl to override defaults from config.
     """
     codec = codec or config.CODEC
     quality = quality or config.QUALITY
+    allow_unplayable = allow_unplayable or config.ALLOW_UNPLAYABLE_FORMATS
     outtmpl = outtmpl or os.path.join(config.OUTPUT_DIR, '%(playlist_index)02d - %(title)s.%(ext)s')
 
     base = {
         'format': 'bestaudio/best',
         'outtmpl': outtmpl,
         'ffmpeg_location': config.FFMPEG_LOCATION,
-        'ignoreerrors': True,                 # do not stop the entire process on a single error
-        'allow_unplayable_formats': True,     # attempt formats that may not be fully supported
-        'continuedl': True,                   # allow partial resume if a previous download exists
-        # 'cookiefile': 'cookies.txt',        # uncomment if you use cookies for age/geo-restricted content
+        'ignoreerrors': True,                             # do not stop the entire process on a single error
+        'allow_unplayable_formats': allow_unplayable,     # attempt formats that may not be fully supported
+        'continuedl': True,                               # allow partial resume if a previous download exists
+        # 'cookiefile': 'cookies.txt',                    # uncomment if you use cookies for age/geo-restricted content
         'postprocessors': [{
             'key': 'FFmpegExtractAudio',
             'preferredcodec': codec,
@@ -106,7 +107,13 @@ def get_playlist_length(url, force_full=False):
         # give up: treat as single item
         return 1, {}, False
 
-def download_audio_from_url(url, info=None, codec=config.CODEC, quality=config.QUALITY):
+def download_audio_from_url(
+            url,
+            info=None,
+            codec=config.CODEC,
+            allow_unplayable=config.ALLOW_UNPLAYABLE_FORMATS,
+            quality=config.QUALITY
+        ):
     """
     Download a single URL or a playlist represented by `info`.
     If `info` is None, the function will probe the URL itself.
@@ -133,6 +140,7 @@ def download_audio_from_url(url, info=None, codec=config.CODEC, quality=config.Q
     ydl_opts = make_ydl_opts(
         codec=codec,
         quality=quality,
+        allow_unplayable=allow_unplayable,
         outtmpl=os.path.join(config.OUTPUT_DIR, '%(playlist_index)02d - %(title)s.%(ext)s')
     )
 
@@ -167,6 +175,7 @@ def download_audio_from_url(url, info=None, codec=config.CODEC, quality=config.Q
 
     # Single video fallback: download the single URL
     ydl_opts_single = make_ydl_opts(codec=codec, quality=quality,
+                                    allow_unplayable=allow_unplayable,
                                     outtmpl=os.path.join(config.OUTPUT_DIR, '%(title)s.%(ext)s'))
     with YoutubeDL(ydl_opts_single) as ydl:
         try:
