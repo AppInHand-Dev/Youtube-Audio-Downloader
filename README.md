@@ -44,9 +44,10 @@ A small, focused command line tool to download audio from YouTube videos and pla
 
 **Example command**
 ```bash
-python main.py <URL>
-python main.py <URL> --codec mp3
+python main.py "<URL>"
+python main.py "<URL>" --codec mp3
 python main.py --file urls.txt --allow-bulk --i-have-rights --codec wav
+python main.py --codec mp3 --js-runtimes deno "<URL>"
 ```
 
 ---
@@ -96,23 +97,92 @@ The script first performs a fast probe to determine playlist size. If the playli
 
 ---
 
-## ⚠️ Responsible content guidance
+### Notes on `--js-runtimes`
+* **Purpose**: pass a JavaScript runtime to `yt-dlp` so EJS (YouTube JS extraction) can run when required.
+* **Format**:
+  * `deno` — use `deno` found in PATH; or
+  * `node` — use `node` found in PATH; or
+  * `runtime:path` — specify runtime and full path to executable, e.g. `node:C:\path\to\node.exe` or `deno:C:\Users\User\.deno\bin\deno.exe`.
+* **How the script uses it**:
+  * `functions.parse_js_runtimes_arg` converts the string into a dict used by the `yt-dlp` options (e.g. `{'deno': {}}` or `{'node': {'path': 'C:\\...\\node.exe'}}`).
+  * If `--js-runtimes` is not provided, the script falls back to `config.JS_RUNTIMES` if present.
 
-* **Do not include playlists that contain material you are not authorized to download.**
-* Use the confirmation flags only when you are sure you have the rights to the content.
-* Avoid large-scale automated downloads that may overload the source platform or violate terms of service.
+**Example usage**
+```bash
+python main.py --codec mp3 --js-runtimes deno "<URL>"
+```
+
+---
+
+## ⚙️ Installing Deno (Windows quick command)
+
+If you want to use `deno` as the JS runtime, install it on Windows with PowerShell:
+
+```powershell
+iwr https://deno.land/x/install/install.ps1 -useb | iex
+```
+
+After installation, ensure the Deno binary is available in your shell (restart the terminal if necessary).
+Add the Deno bin folder to your PATH:
+— on Windows add %USERPROFILE%\.deno\bin to your user PATH (or on macOS/Linux add ~/.deno/bin to your shell profile)
+
+then restart the terminal and run:
+
+```powershell
+deno --version
+```
+
+If you prefer to pass the explicit path to the runtime, use the `runtime:path` form:
+```bash
+python main.py --js-runtimes "deno:C:\Users\User\.deno\bin\deno.exe" "<URL>"
+```
 
 ---
 
 ## Usage
 
 ```text
-python main.py <URL> [--codec mp3|wav|flac|aac]
-python main.py --file urls.txt [--allow-bulk --i-have-rights] [--codec mp3|wav|flac|aac]
+python main.py "<URL>" [--codec mp3|wav|flac|aac] [--js-runtimes deno|node|runtime:path]
+python main.py --file urls.txt [--allow-bulk --i-have-rights] [--codec mp3|wav|flac|aac] [--js-runtimes deno|node|runtime:path]
 ```
 
 * **Single URL** mode accepts a video or playlist URL. The script probes the URL and enforces the bulk threshold.
 * **File mode** reads one URL per line from `urls.txt` and applies the same threshold checks per URL.
+
+**Example**
+```bash
+python main.py --codec mp3 --js-runtimes deno "<URL>"
+```
+
+---
+
+## Troubleshooting (concise, relevant)
+
+* **Keep `yt-dlp` up to date** — many extraction fixes land in newer releases:
+  ```bash
+  python -m pip install -U yt-dlp
+  ```
+* **EJS / JS runtime warnings** — if `yt-dlp` warns about “No supported JavaScript runtime could be found” or about EJS extraction being deprecated, install a supported runtime (e.g. `deno` or `node`) and pass it with `--js-runtimes` as shown above.
+* **HTTP 403 when downloading** — if `yt-dlp` extracts formats but the final download returns `403 Forbidden`, common remedies are:
+  * ensure `yt-dlp` is updated;
+  * provide a supported JS runtime via `--js-runtimes` so signature/token extraction can succeed;
+  * retry (sometimes transient CDN or token expiry issues occur).
+* **If problems persist**: run `yt-dlp` directly (outside the script) to gather diagnostic output and formats:
+  ```bash
+  yt-dlp -F "<URL>"
+  yt-dlp -v "<URL>"
+  ```
+  Use the `-F` output to inspect available audio itags and the `-v` output for verbose diagnostics.
+
+> Note: This troubleshooting section is intentionally concise and limited to behaviors relevant to the script and the CLI options it exposes. The script does not accept additional CLI flags beyond those documented above.
+
+---
+
+## ⚠️ Responsible content guidance
+
+* **Do not include playlists that contain material you are not authorized to download.**
+* Use the confirmation flags only when you are sure you have the rights to the content.
+* Avoid large-scale automated downloads that may overload the source platform or violate terms of service.
 
 ---
 

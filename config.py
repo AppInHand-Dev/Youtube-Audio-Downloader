@@ -1,11 +1,14 @@
 """
-# v1.2.0 24/05/2026
+# v1.3.0 19/08/2026
 # Author: AppInHand-Dev
 """
 
 # output_format: 'mp3'|'wav'|'flac'|'aac'
 CODEC = "wav"
 QUALITY = "0"
+
+# JS runtime to use for yt-dlp EJS evaluation, e.g. 'node' or None
+JS_RUNTIMES = None # or {'node': {'path': r'C:\path\to\node.exe'}} or {'deno': {}}
 
 # Whether to allow unplayable formats (developer/debug option)
 # Set to True only for debugging; leave False for normal use.

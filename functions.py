@@ -1,5 +1,5 @@
 """
-# v1.1.0 24/05/2026
+# v1.2.0 21/08/2026
 # Author: AppInHand-Dev
 """
 
@@ -20,7 +20,29 @@ def read_urls_from_file(file_path):
             urls.append(line)
     return urls
 
-def make_ydl_opts(codec=None, quality=None, allow_unplayable=None, outtmpl=None):
+def parse_js_runtimes_arg(js_arg: str):
+    """
+    Convert CLI string to yt-dlp expected dict format.
+    Accepts: 'node', 'deno', 'quickjs', or 'node:C:\\path\\to\\node.exe'
+    """
+    if not js_arg:
+        return None
+    # split only on first colon to allow windows paths with colons (C:\)
+    parts = js_arg.split(':', 1)
+    runtime = parts[0].strip()
+    if len(parts) == 1 or parts[1] == '':
+        return {runtime: {}}
+    # parts[1] is the path; normalize backslashes on Windows if needed
+    path = parts[1].strip()
+    return {runtime: {'path': path}}
+
+def make_ydl_opts(
+    codec=None,
+    quality=None,
+    js_runtimes=None,
+    allow_unplayable=None,
+    outtmpl=None
+):
     """
     Return a fresh yt-dlp options dict.
     Provide codec/quality/outtmpl to override defaults from config.
@@ -44,6 +66,11 @@ def make_ydl_opts(codec=None, quality=None, allow_unplayable=None, outtmpl=None)
             'preferredquality': quality,
         }],
     }
+
+    # set js runtimes if provided
+    if js_runtimes:
+        base['js_runtimes'] = js_runtimes
+
     # return a copy to avoid accidental shared-state mutation
     return copy.deepcopy(base)
 
@@ -108,12 +135,13 @@ def get_playlist_length(url, force_full=False):
         return 1, {}, False
 
 def download_audio_from_url(
-            url,
-            info=None,
-            codec=config.CODEC,
-            allow_unplayable=config.ALLOW_UNPLAYABLE_FORMATS,
-            quality=config.QUALITY
-        ):
+    url,
+    info=None,
+    codec=config.CODEC,
+    allow_unplayable=config.ALLOW_UNPLAYABLE_FORMATS,
+    quality=config.QUALITY,
+    js_runtimes=None
+):
     """
     Download a single URL or a playlist represented by `info`.
     If `info` is None, the function will probe the URL itself.
@@ -140,6 +168,7 @@ def download_audio_from_url(
     ydl_opts = make_ydl_opts(
         codec=codec,
         quality=quality,
+        js_runtimes=js_runtimes,
         allow_unplayable=allow_unplayable,
         outtmpl=os.path.join(config.OUTPUT_DIR, '%(playlist_index)02d - %(title)s.%(ext)s')
     )
@@ -168,13 +197,20 @@ def download_audio_from_url(
             if entries2:
                 # materialize and recurse to process entries
                 info2['entries'] = list(entries2) if not isinstance(entries2, list) else entries2
-                return download_audio_from_url(url, info=info2, codec=codec, quality=quality)
+                return download_audio_from_url(
+                    url,
+                    info=info2,
+                    codec=codec,
+                    quality=quality,
+                    js_runtimes=js_runtimes
+                )
         except Exception as e:
             print(f"Could not obtain playlist entries for {url}: {e}")
             # fallthrough to single-video attempt
 
     # Single video fallback: download the single URL
     ydl_opts_single = make_ydl_opts(codec=codec, quality=quality,
+                                    js_runtimes=js_runtimes,
                                     allow_unplayable=allow_unplayable,
                                     outtmpl=os.path.join(config.OUTPUT_DIR, '%(title)s.%(ext)s'))
     with YoutubeDL(ydl_opts_single) as ydl:
